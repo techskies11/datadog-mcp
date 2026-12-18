@@ -22,10 +22,11 @@ dependencies = [
 datadog-mcp = "datadog_mcp.server:main"
 
 # Authlib and anyio are pulled in by FastMCP (and, for anyio, by httpx,
-# starlette, sse-starlette, and watchfiles). The floors are the releases
-# that close the advisories; uv.lock records the resolved pins.
+# starlette, sse-starlette, and watchfiles). PyJWT is the MCP SDK's JWT
+# library. The floors are the releases that close the advisories; uv.lock
+# records the resolved pins.
 [tool.uv]
-constraint-dependencies = ["authlib>=1.9.1", "anyio>=4.14.2"]
+constraint-dependencies = ["authlib>=1.9.1", "anyio>=4.14.2", "pyjwt>=2.15.0"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/datadog_mcp"]
