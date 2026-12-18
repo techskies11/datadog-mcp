@@ -61,8 +61,15 @@ def _caller_depends_on_certifi() -> dict[str, list[tuple[int, ...] | None]]:
     return pins
 
 
-def _common_names() -> set[str]:
+def _bundle_context() -> ssl.SSLContext:
+    """TLS 1.2+ against the locked certifi bundle. CodeQL flags a bare default context."""
     context = ssl.create_default_context(cafile=certifi.where())
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+    return context
+
+
+def _common_names() -> set[str]:
+    context = _bundle_context()
     names: set[str] = set()
     for certificate in context.get_ca_certs():
         subject = certificate.get("subject", ())
@@ -157,8 +164,9 @@ def test_certificate_outside_the_bundle_is_rejected() -> None:
     with tempfile.TemporaryDirectory() as raw_directory:
         cert_path, key_path = _write_local_cert(Path(raw_directory))
         server_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        server_context.minimum_version = ssl.TLSVersion.TLSv1_2
         server_context.load_cert_chain(cert_path, key_path)
-        client_context = ssl.create_default_context(cafile=certifi.where())
+        client_context = _bundle_context()
 
         listener = socket.socket()
         listener.settimeout(5)
