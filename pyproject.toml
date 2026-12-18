@@ -21,10 +21,11 @@ dependencies = [
 [project.scripts]
 datadog-mcp = "datadog_mcp.server:main"
 
-# Authlib is pulled in by FastMCP. Keep the floor at the release that
-# closes the JOSE advisories; uv.lock records the resolved pin.
+# Authlib and anyio are pulled in by FastMCP (and, for anyio, by httpx,
+# starlette, sse-starlette, and watchfiles). The floors are the releases
+# that close the advisories; uv.lock records the resolved pins.
 [tool.uv]
-constraint-dependencies = ["authlib>=1.9.1"]
+constraint-dependencies = ["authlib>=1.9.1", "anyio>=4.14.2"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/datadog_mcp"]
